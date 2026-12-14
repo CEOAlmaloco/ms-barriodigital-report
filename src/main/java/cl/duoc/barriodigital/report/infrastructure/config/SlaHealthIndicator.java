@@ -2,12 +2,12 @@ package cl.duoc.barriodigital.report.infrastructure.config;
 
 import cl.duoc.barriodigital.report.domain.BusinessCalendar;
 import cl.duoc.barriodigital.report.application.usecase.SlaMaintenance;
-import org.springframework.boot.actuate.health.Health;
-import org.springframework.boot.actuate.health.HealthIndicator;
+import org.springframework.boot.health.contributor.Health;
+import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.stereotype.Component;
 
 /** Componente sla del health. Informativo: siempre UP, porque la reportería no es el core. */
-@Component
+@Component("calendarioHealthIndicator")
 public class SlaHealthIndicator implements HealthIndicator {
 
     private final BusinessCalendar calendar;

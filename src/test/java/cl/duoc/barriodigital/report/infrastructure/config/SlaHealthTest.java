@@ -2,7 +2,7 @@ package cl.duoc.barriodigital.report.infrastructure.config;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -23,11 +23,11 @@ class SlaHealthTest {
         mvc.perform(get("/actuator/health/sla"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"))
-                .andExpect(jsonPath("$.components.sla.details.coveredYears").value(contains(2026, 2027)))
-                .andExpect(jsonPath("$.components.sla.details.missingYears").isArray())
-                .andExpect(jsonPath("$.components.sla.details.startupPendingEvaluation.complete").value(true))
-                .andExpect(jsonPath("$.components.sla.details.startupRecalculation.complete").value(true))
-                .andExpect(jsonPath("$.components.sla.details.lastStatusRefresh.ok").value(true));
+                .andExpect(jsonPath("$.components.calendario.details.coveredYears").value(contains(2026, 2027)))
+                .andExpect(jsonPath("$.components.calendario.details.missingYears").isArray())
+                .andExpect(jsonPath("$.components.calendario.details.startupPendingEvaluation.complete").value(true))
+                .andExpect(jsonPath("$.components.calendario.details.startupRecalculation.complete").value(true))
+                .andExpect(jsonPath("$.components.calendario.details.lastStatusRefresh.ok").value(true));
     }
 
     @Test
