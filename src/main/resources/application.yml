@@ -63,13 +63,14 @@ spring:
       pool-name: barriodigital-report-oracle
       maximum-pool-size: 5
       minimum-idle: 1
+      connection-init-sql: ALTER SESSION SET CURRENT_SCHEMA=${ORACLE_SCHEMA:BD_REPORT}
       connection-timeout: 30000
       data-source-properties:
         oracle.net.tns_admin: ${ORACLE_WALLET_DIR}
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${JPA_DDL_AUTO:validate}
     show-sql: false
     properties:
       hibernate:
