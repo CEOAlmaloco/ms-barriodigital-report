@@ -98,10 +98,14 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+      probes:
+        enabled: true
       # Solo el grupo del calendario muestra su detalle sin autorización: es informativo y no expone la base.
       group:
+        readiness:
+          include: readinessState,db
         sla:
-          include: sla
+          include: calendario
           show-details: always
   health:
     db:

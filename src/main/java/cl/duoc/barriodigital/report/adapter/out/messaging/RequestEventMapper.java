@@ -2,10 +2,10 @@ package cl.duoc.barriodigital.report.adapter.out.messaging;
 
 import cl.duoc.barriodigital.report.domain.RequestEvent;
 import cl.duoc.barriodigital.report.domain.RequestStatus;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -203,7 +203,7 @@ public class RequestEventMapper {
                 throw new NonRetryableEventException("JSON invalido: no es un objeto");
             }
             return tree;
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw new NonRetryableEventException("JSON invalido", ex);
         }
     }
@@ -215,17 +215,17 @@ public class RequestEventMapper {
     private <T> T convert(JsonNode node, Class<T> type, String message) {
         try {
             return objectMapper.treeToValue(node, type);
-        } catch (JsonMappingException ex) {
+        } catch (DatabindException ex) {
             throw new NonRetryableEventException(message + ": " + fieldPath(ex), ex);
-        } catch (JsonProcessingException | IllegalArgumentException ex) {
+        } catch (JacksonException | IllegalArgumentException ex) {
             throw new NonRetryableEventException(message, ex);
         }
     }
 
-    private static String fieldPath(JsonMappingException ex) {
+    private static String fieldPath(DatabindException ex) {
         String path = ex.getPath().stream()
-                .map(reference -> reference.getFieldName() != null
-                        ? reference.getFieldName() : String.valueOf(reference.getIndex()))
+                .map(reference -> reference.getPropertyName() != null
+                        ? reference.getPropertyName() : String.valueOf(reference.getIndex()))
                 .collect(Collectors.joining("."));
         return path.isEmpty() ? "formato" : path;
     }

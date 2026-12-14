@@ -1,7 +1,8 @@
 package cl.duoc.barriodigital.report.adapter.out.messaging;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 
 import java.util.UUID;
@@ -13,7 +14,7 @@ public final class RequestEventsFixtures {
     public static final String DLT = "requests.events.report.DLT";
     public static final String FOLIO = "BD-2026-000123";
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = JsonMapper.builder().build();
 
     private RequestEventsFixtures() {
     }

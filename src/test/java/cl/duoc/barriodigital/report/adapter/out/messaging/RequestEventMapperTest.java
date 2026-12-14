@@ -2,7 +2,7 @@ package cl.duoc.barriodigital.report.adapter.out.messaging;
 
 import cl.duoc.barriodigital.report.domain.RequestEvent;
 import cl.duoc.barriodigital.report.domain.RequestStatus;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.json.JsonTest;

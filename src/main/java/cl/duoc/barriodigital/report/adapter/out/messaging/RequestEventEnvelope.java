@@ -1,7 +1,7 @@
 package cl.duoc.barriodigital.report.adapter.out.messaging;
 
 import cl.duoc.barriodigital.report.domain.RequestStatus;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Instant;
 import java.util.UUID;
