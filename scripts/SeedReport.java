@@ -52,7 +52,7 @@ public class SeedReport {
                   sla_status, closed_at, assignee_id, assignee_name, last_event_at)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 """;
-        try (Connection c = DriverManager.getConnection(url, user, pass);
+        try (Connection c = open(url, user, pass);
                 PreparedStatement ps = c.prepareStatement(sql)) {
             c.setAutoCommit(false);
             for (Object[] r : rows) {
@@ -73,6 +73,15 @@ public class SeedReport {
             c.commit();
         }
         System.out.println("inserted=" + inserted + " skipped=" + skipped + " total=" + rows.size());
+    }
+
+    /** El usuario de aplicacion (BD_REPORT_APP) no es duenyo de las tablas: apunta la sesion al esquema BD_REPORT. */
+    static Connection open(String url, String user, String pass) throws SQLException {
+        Connection c = DriverManager.getConnection(url, user, pass);
+        try (var st = c.createStatement()) {
+            st.execute("ALTER SESSION SET CURRENT_SCHEMA=" + System.getenv().getOrDefault("ORACLE_SCHEMA", "BD_REPORT"));
+        }
+        return c;
     }
 
     static Object[] row(Instant created, int folio, int salt, boolean closedFlag) {

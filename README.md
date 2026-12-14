@@ -75,9 +75,18 @@ El servicio comparte el esquema de Oracle con los demás servicios de BarrioDigi
 | `report_request_projection` | Una fila por trámite: tipo, sector, coordenadas, estado, responsable, alta, cierre, plazo y `last_event_at`. Sin `created_at` es una proyección parcial y no cuenta en los KPIs |
 | `processed_events` | Un `(consumer, event_id)` por evento aplicado, con la clave `pk_processed_events`. Reconoce los duplicados |
 
-**Antes del primer arranque**, aplicar `src/main/resources/db/report-tables.sql` en Oracle (SQLcl, SQL Developer o el worksheet de Autonomous). Se puede correr más de una vez. Si Hibernate creó `processed_events` antes, el script renombra la clave sin tocar las filas. `ProcessedEventsSchemaCheck` detiene el arranque si la clave no se llama `pk_processed_events`.
+Las tablas las crea `db/migration/V1__baseline.sql`. `ProcessedEventsSchemaCheck` detiene el arranque si la clave de `processed_events` no se llama `pk_processed_events`.
 
-`db/schema.sql` es la referencia de las dos tablas y sus índices.
+
+## Base de datos: migraciones Flyway (EP3.5-06)
+
+- Esquema propio `BD_REPORT`: dueño `BD_REPORT` (solo migra) y usuario de aplicación `BD_REPORT_APP`. Los crea un ADMIN con `barriodigital-infra/db/create-users.sql`.
+- Los SQL versionados están en `src/main/resources/db/migration` (`V1__baseline.sql` y `R__grants.sql`). Hibernate corre con `ddl-auto: ${JPA_DDL_AUTO:validate}`: valida, no crea ni cambia tablas.
+- Cambio de esquema = nuevo `V<n>__descripcion.sql`; nunca se edita uno ya aplicado. Si se agrega una tabla, se agrega su `GRANT` en `R__grants.sql`.
+- Aplicar: `barriodigital-infra/apps/secrets/migrate-db.sh` (lee los SQL del jar) o el contenedor `flyway/flyway` con `-placeholders.app_user=BD_REPORT_APP`. Un entorno nuevo queda listo solo con las migraciones.
+- Historial (conectado como dueño): `SELECT "installed_rank","version","description","success" FROM "flyway_schema_history" ORDER BY "installed_rank";`
+- `ORACLE_SCHEMA` (por defecto `BD_REPORT`) fija el esquema de la sesión (`ALTER SESSION SET CURRENT_SCHEMA`); `ORACLE_USER` es `BD_REPORT_APP`.
+- Requiere Oracle 23ai o superior. El job `migrations` de CI aplica las migraciones a un Oracle Free y corre `OracleSchemaValidationTest` (Hibernate `validate`); en local se omite sin `ORACLE_IT_URL`.
 
 ### Reparación de nombres de responsable: `repair-assignee-names.sql`
 
@@ -221,3 +230,7 @@ Ramas de tarea desde `develop` y PR hacia `develop`, según `barriodigita-info/c
 
 - `contracts/openapi.json`: contrato HTTP del servicio, generado desde los controladores. `OpenApiContractTest` falla si una ruta, un parámetro o un cuerpo cambia sin actualizarlo. Para regenerarlo después de revisar el cambio: `./mvnw test -Dtest=OpenApiContractTest -Dopenapi.update=true`.
 - La CI corre las pruebas, busca secretos en los commits nuevos con gitleaks y escanea la imagen con Trivy. Falla si el cambio agrega una vulnerabilidad crítica que la rama destino no tenía; las existentes quedan en el resumen del job.
+
+## Identidad firmada entre servicios (EP3.5-07)
+
+Todo, salvo `/actuator/health`, exige `Authorization: Bearer` emitido por el BFF con audiencia `:` (`ServiceIdentityFilter`). Sin token válido responde 401 y no se lee ningún `X-User-*`; con token válido esos headers salen del claim, no de la red. Un token emitido para otro servicio no sirve. Las claves se leen de `BFF_JWKS_URL` (por defecto `http://bff:8080/internal/jwks.json`) y se refrescan al ver un `kid` nuevo, así una rotación no corta el servicio. Solo local: `EDGE_IDENTITY_REQUIRED=false`.

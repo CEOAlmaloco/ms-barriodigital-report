@@ -11,7 +11,7 @@ import java.sql.SQLException;
 
 /**
  * Detiene el arranque si la clave primaria de processed_events no se llama pk_processed_events.
- * El duplicado se reconoce solo por ese nombre: si Hibernate creó la tabla antes que db/report-tables.sql,
+ * El duplicado se reconoce solo por ese nombre: si la tabla no viene de las migraciones Flyway (db/migration),
  * la clave queda como SYS_C... y cada duplicado terminaría en la DLT.
  * Corre antes que el listener, que se inicia al final del refresh del contexto.
  */
@@ -33,7 +33,7 @@ public class ProcessedEventsSchemaCheck implements InitializingBean {
         String found = primaryKeyName();
         if (!PRIMARY_KEY.equalsIgnoreCase(found)) {
             throw new IllegalStateException("processed_events debe tener la clave primaria pk_processed_events"
-                    + " (encontrada: " + (found == null ? "ninguna" : found) + "). Aplica db/report-tables.sql");
+                    + " (encontrada: " + (found == null ? "ninguna" : found) + "). Aplica las migraciones Flyway (db/migration)");
         }
     }
 
