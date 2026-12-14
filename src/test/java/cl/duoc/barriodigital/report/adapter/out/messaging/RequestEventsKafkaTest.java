@@ -3,14 +3,14 @@ package cl.duoc.barriodigital.report.adapter.out.messaging;
 import cl.duoc.barriodigital.report.domain.RequestEvent;
 import cl.duoc.barriodigital.report.adapter.out.persistence.RequestProjectionRepository;
 import cl.duoc.barriodigital.report.application.usecase.KpiService;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.dao.QueryTimeoutException;
@@ -54,7 +54,7 @@ class RequestEventsKafkaTest {
     @Autowired
     private RequestProjectionRepository projections;
 
-    @SpyBean
+    @MockitoSpyBean
     private KpiService kpiService;
 
     @Test

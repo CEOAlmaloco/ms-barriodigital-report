@@ -7,7 +7,7 @@ import cl.duoc.barriodigital.report.domain.RequestStatus;
 import cl.duoc.barriodigital.report.adapter.out.persistence.ProcessedEventRepository;
 import cl.duoc.barriodigital.report.adapter.out.persistence.RequestProjectionRepository;
 import cl.duoc.barriodigital.report.application.usecase.KpiService;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
