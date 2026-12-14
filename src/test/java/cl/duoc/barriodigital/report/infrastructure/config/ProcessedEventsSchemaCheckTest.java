@@ -30,7 +30,7 @@ class ProcessedEventsSchemaCheckTest {
         assertThatThrownBy(() -> new ProcessedEventsSchemaCheck(dataSource).afterPropertiesSet())
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("SYS_C0012345")
-                .hasMessageContaining("db/report-tables.sql");
+                .hasMessageContaining("db/migration");
     }
 
     @Test
