@@ -221,3 +221,7 @@ Ramas de tarea desde `develop` y PR hacia `develop`, según `barriodigita-info/c
 
 - `contracts/openapi.json`: contrato HTTP del servicio, generado desde los controladores. `OpenApiContractTest` falla si una ruta, un parámetro o un cuerpo cambia sin actualizarlo. Para regenerarlo después de revisar el cambio: `./mvnw test -Dtest=OpenApiContractTest -Dopenapi.update=true`.
 - La CI corre las pruebas, busca secretos en los commits nuevos con gitleaks y escanea la imagen con Trivy. Falla si el cambio agrega una vulnerabilidad crítica que la rama destino no tenía; las existentes quedan en el resumen del job.
+
+## Identidad firmada entre servicios (EP3.5-07)
+
+Todo, salvo `/actuator/health`, exige `Authorization: Bearer` emitido por el BFF con audiencia `:` (`ServiceIdentityFilter`). Sin token válido responde 401 y no se lee ningún `X-User-*`; con token válido esos headers salen del claim, no de la red. Un token emitido para otro servicio no sirve. Las claves se leen de `BFF_JWKS_URL` (por defecto `http://bff:8080/internal/jwks.json`) y se refrescan al ver un `kid` nuevo, así una rotación no corta el servicio. Solo local: `EDGE_IDENTITY_REQUIRED=false`.
